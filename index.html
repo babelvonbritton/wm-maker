@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef4f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1a20" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Watermark Maker: tambahkan watermark diagonal ke foto langsung di perangkat, tanpa unggah ke server.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WM Maker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Watermark Maker</title>
+<script>
+try{var t=localStorage.getItem("wm-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
+</script>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="mark" aria-hidden="true">W</div>
+  <div class="brand">
+    <p class="brand-name">Watermark Maker</p>
+    <p class="brand-sub">wm-maker.bvbritton.bond</p>
+  </div>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Ganti mode gelap atau terang">
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>
+  </button>
+</header>
+
+<main>
+  <h1>Tandai foto,<br><em>tetap milikmu.</em></h1>
+  <p class="lede">Tulis teksnya, pilih foto, watermark tersebar diagonal di seluruh foto. Semua diproses di perangkat ini, foto tidak diunggah ke mana pun.</p>
+
+  <div class="field-group">
+    <label for="watermark-text">Teks watermark</label>
+    <div class="field">
+      <input id="watermark-text" name="watermark-text" type="text" placeholder="watermark" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <span class="count" id="text-count">0/40</span>
+    </div>
+    <p class="hint" id="text-hint">Kosongkan untuk memakai teks “watermark”. Teks dan tema tersimpan di browser ini, foto tidak.</p>
+  </div>
+
+  <label class="picker" id="picker" for="photo-input">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4.5 17.5 4.8-4.8 3.2 3.2 3-3 4 4"/></svg>
+    <strong id="picker-title">Pilih foto</strong>
+    <span>Bisa beberapa sekaligus, maksimal 20 foto dalam satu sesi.</span>
+    <input id="photo-input" name="photos" type="file" accept="image/*" multiple>
+  </label>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <section class="results-section" id="results-section" hidden>
+    <div class="results-head">
+      <h2>Hasil</h2>
+      <p id="results-count"></p>
+    </div>
+    <ul class="results" id="results"></ul>
+  </section>
+
+  <div class="toolbar" id="toolbar" hidden>
+    <button type="button" class="primary" id="download-zip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 3.5-3.5M12 15 8.5 11.5"/><path d="M5 19.5h14"/></svg>
+      Unduh Semua (ZIP)
+    </button>
+    <button type="button" id="share-all">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>
+      Simpan Semua ke Foto
+    </button>
+    <button type="button" class="quiet" id="clear-all">Hapus Semua</button>
+  </div>
+
+  <p class="hint">Di iPhone, ketuk <strong>Simpan ke Foto</strong> lalu pilih <strong>Simpan Gambar</strong>, atau tekan lama gambar hasil. Unduhan ZIP masuk ke aplikasi File dan bisa dibuka langsung di iOS maupun Android. Hasil JPG sisi terpanjang maksimal 3600 piksel.</p>
+</main>
+
+<footer>
+  <p>Watermark Maker v1.0.0. Foto diproses lokal dan hilang saat halaman ditutup.</p>
+</footer>
+
+<div class="overlay" id="progress-overlay" hidden>
+  <div class="progress-card" role="dialog" aria-modal="true" aria-labelledby="progress-title">
+    <p class="progress-kicker">Unduh semua foto</p>
+    <h2 id="progress-title">Menyiapkan ZIP</h2>
+    <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+    <p class="progress-percent"><span id="progress-percent">0%</span><span id="progress-detail"></span></p>
+    <ol class="progress-steps" id="progress-steps">
+      <li data-step="prepare"><span class="step-icon" aria-hidden="true"></span>Menyiapkan foto</li>
+      <li data-step="zip"><span class="step-icon" aria-hidden="true"></span>Membuat berkas ZIP</li>
+      <li data-step="save"><span class="step-icon" aria-hidden="true"></span>Mengunduh ZIP</li>
+    </ol>
+    <p class="progress-note" id="progress-note" role="status" aria-live="polite"></p>
+    <button type="button" class="primary progress-close" id="progress-close" hidden>Tutup</button>
+  </div>
+</div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
