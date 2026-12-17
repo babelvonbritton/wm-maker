@@ -7,6 +7,21 @@
 <meta name="theme-color" content="#eef4f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1a20" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Watermark Maker: tambahkan watermark diagonal ke foto langsung di perangkat, tanpa unggah ke server.">
+<link rel="canonical" href="https://wm-maker.bvbritton.bond/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Watermark Maker">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Watermark Maker">
+<meta property="og:description" content="Tandai foto, tetap milikmu. Watermark diagonal tersebar di seluruh foto, diproses di perangkat tanpa unggah.">
+<meta property="og:url" content="https://wm-maker.bvbritton.bond/">
+<meta property="og:image" content="https://wm-maker.bvbritton.bond/assets/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Watermark Maker, tandai foto tetap milikmu, diproses di perangkat tanpa unggah">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Watermark Maker">
+<meta name="twitter:description" content="Tandai foto, tetap milikmu. Watermark diagonal tersebar di seluruh foto, diproses di perangkat tanpa unggah.">
+<meta name="twitter:image" content="https://wm-maker.bvbritton.bond/assets/og-preview.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WM Maker">
@@ -27,6 +42,9 @@ try{var t=localStorage.getItem("wm-theme");if(t==="dark"||t==="light")document.d
     <p class="brand-name">Watermark Maker</p>
     <p class="brand-sub">wm-maker.bvbritton.bond</p>
   </div>
+  <button type="button" class="header-action" id="install-button" aria-label="Pasang Watermark Maker sebagai aplikasi" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7m0 0 2.6-2.6M12 14 9.4 11.4"/><path d="M10.8 18.6h2.4"/></svg>
+  </button>
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Ganti mode gelap atau terang">
     <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>
     <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>
@@ -36,6 +54,17 @@ try{var t=localStorage.getItem("wm-theme");if(t==="dark"||t==="light")document.d
 <main>
   <h1>Tandai foto,<br><em>tetap milikmu.</em></h1>
   <p class="lede">Tulis teksnya, pilih foto, watermark tersebar diagonal di seluruh foto. Semua diproses di perangkat ini, foto tidak diunggah ke mana pun.</p>
+
+  <section class="install-banner" id="install-banner" hidden>
+    <div class="install-banner-text">
+      <strong>Pasang sebagai aplikasi</strong>
+      <span>Buka dari home screen dan tetap bisa dipakai tanpa internet.</span>
+    </div>
+    <div class="install-banner-actions">
+      <button type="button" class="primary" id="install-banner-button">Pasang</button>
+      <button type="button" class="quiet" id="install-dismiss">Nanti</button>
+    </div>
+  </section>
 
   <div class="field-group">
     <label for="watermark-text">Teks watermark</label>
@@ -79,7 +108,7 @@ try{var t=localStorage.getItem("wm-theme");if(t==="dark"||t==="light")document.d
 </main>
 
 <footer>
-  <p>Watermark Maker v1.0.0. Foto diproses lokal dan hilang saat halaman ditutup.</p>
+  <p>Watermark Maker v1.1.0. Foto diproses lokal dan hilang saat halaman ditutup.</p>
 </footer>
 
 <div class="overlay" id="progress-overlay" hidden>
@@ -95,6 +124,17 @@ try{var t=localStorage.getItem("wm-theme");if(t==="dark"||t==="light")document.d
     </ol>
     <p class="progress-note" id="progress-note" role="status" aria-live="polite"></p>
     <button type="button" class="primary progress-close" id="progress-close" hidden>Tutup</button>
+  </div>
+</div>
+
+<div class="overlay" id="install-overlay" hidden>
+  <div class="progress-card install-card" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <p class="progress-kicker">Pasang aplikasi</p>
+    <h2 id="install-title">Tambahkan ke Home Screen</h2>
+    <p class="install-intro" id="install-intro"></p>
+    <ol class="install-steps" id="install-steps"></ol>
+    <p class="progress-note" id="install-note"></p>
+    <button type="button" class="primary progress-close" id="install-close">Mengerti</button>
   </div>
 </div>
 

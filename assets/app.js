@@ -416,6 +416,136 @@ try {
   }
 } catch {}
 
+const installButton = document.getElementById("install-button");
+const installBanner = document.getElementById("install-banner");
+const installOverlay = document.getElementById("install-overlay");
+let deferredInstallPrompt = null;
+
+// Detect whether the app already runs installed from the home screen.
+function isStandalone() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true
+  );
+}
+
+// Detect iPhone and iPad, including iPadOS reporting a desktop user agent.
+function isIOS() {
+  return (
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+// Detect Safari on iOS, the only iOS browser that can add web apps to the home screen.
+function isIOSSafari() {
+  return isIOS() && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+}
+
+// Show the install entry points unless the app is already installed.
+function refreshInstallUI() {
+  const installed = isStandalone();
+  installButton.hidden = installed;
+  let dismissedAt = 0;
+  try {
+    dismissedAt = Number(localStorage.getItem("wm-install-dismissed")) || 0;
+  } catch {}
+  const snoozed = Date.now() - dismissedAt < 30 * 24 * 60 * 60 * 1000;
+  installBanner.hidden = installed || snoozed || (!deferredInstallPrompt && !isIOS());
+}
+
+// Open the manual install guide with steps for the current platform.
+function showInstallGuide() {
+  const intro = document.getElementById("install-intro");
+  const steps = document.getElementById("install-steps");
+  const note = document.getElementById("install-note");
+  const shareGlyph =
+    '<span class="share-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg></span>';
+  let items;
+  if (isIOSSafari()) {
+    intro.textContent = "Di iPhone dan iPad, pemasangan lewat menu Share Safari:";
+    items = [
+      `Ketuk ikon Share ${shareGlyph} di Safari.`,
+      "Gulir ke bawah, pilih “Tambahkan ke Layar Utama” (Add to Home Screen).",
+      "Ketuk “Tambah”. Ikon Watermark Maker muncul di home screen.",
+    ];
+    note.textContent = "Setelah terpasang, aplikasi bisa dipakai tanpa internet.";
+  } else if (isIOS()) {
+    intro.textContent = "Browser ini belum bisa memasang web app di iOS. Buka dulu di Safari:";
+    items = [
+      "Salin alamat wm-maker.bvbritton.bond, lalu buka di Safari.",
+      `Di Safari, ketuk ikon Share ${shareGlyph}.`,
+      "Pilih “Tambahkan ke Layar Utama” (Add to Home Screen), lalu “Tambah”.",
+    ];
+    note.textContent = "Di iOS hanya Safari yang bisa menambahkan web app ke home screen.";
+  } else if (/Android/.test(navigator.userAgent)) {
+    intro.textContent = "Di Android, pemasangan lewat menu browser:";
+    items = [
+      "Ketuk menu titik tiga di Chrome atau browser kamu.",
+      "Pilih “Install app” atau “Tambahkan ke layar utama”.",
+      "Konfirmasi “Install”. Ikon Watermark Maker muncul di home screen.",
+    ];
+    note.textContent = "Setelah terpasang, aplikasi bisa dipakai tanpa internet.";
+  } else {
+    intro.textContent = "Di komputer, pemasangan lewat browser:";
+    items = [
+      "Klik ikon install di ujung kanan address bar Chrome atau Edge.",
+      "Atau buka menu browser, pilih “Install Watermark Maker”.",
+      "Konfirmasi “Install”.",
+    ];
+    note.textContent = "Setelah terpasang, aplikasi bisa dipakai tanpa internet.";
+  }
+  steps.innerHTML = items.map((item) => `<li><span>${item}</span></li>`).join("");
+  installOverlay.hidden = false;
+  document.getElementById("install-close").focus();
+}
+
+// Start installation: native prompt where the browser offers one, guide elsewhere.
+async function startInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+    deferredInstallPrompt = null;
+    refreshInstallUI();
+    if (choice && choice.outcome === "accepted") {
+      setStatus("Watermark Maker terpasang. Buka dari ikon di home screen kapan pun.");
+    }
+    return;
+  }
+  showInstallGuide();
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  refreshInstallUI();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+  installBanner.hidden = true;
+  setStatus("Watermark Maker terpasang. Buka dari ikon di home screen kapan pun.");
+});
+
+installButton.addEventListener("click", startInstall);
+document.getElementById("install-banner-button").addEventListener("click", startInstall);
+document.getElementById("install-dismiss").addEventListener("click", () => {
+  try {
+    localStorage.setItem("wm-install-dismissed", String(Date.now()));
+  } catch {}
+  installBanner.hidden = true;
+});
+document.getElementById("install-close").addEventListener("click", () => {
+  installOverlay.hidden = true;
+});
+installOverlay.addEventListener("click", (event) => {
+  if (event.target === installOverlay) installOverlay.hidden = true;
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") installOverlay.hidden = true;
+});
+refreshInstallUI();
+
 if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});

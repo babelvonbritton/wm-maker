@@ -16,6 +16,9 @@ Live: https://wm-maker.bvbritton.bond
   sebagai ZIP dengan visual progress.
 - Mode terang/gelap dengan switcher di header, mengikuti sistem secara default.
 - PWA: bisa dipasang ke home screen dan dipakai offline setelah kunjungan pertama.
+  Tombol pasang di header dan banner memakai prompt native di Android Chrome,
+  serta panduan langkah Share lalu Tambahkan ke Layar Utama di iOS Safari.
+- Pratinjau link Open Graph dan twitter card untuk kiriman WhatsApp dan sejenisnya.
 
 ## Struktur
 
@@ -32,4 +35,4 @@ Tanpa framework dan tanpa build step. Deploy ke GitHub Pages lewat
 
 ## Versi
 
-v1.0.0
+v1.1.0

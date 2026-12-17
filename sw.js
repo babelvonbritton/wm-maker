@@ -1,4 +1,4 @@
-const CACHE = "wm-maker-v1.0.0";
+const CACHE = "wm-maker-v1.1.0";
 const SHELL = [
   "./",
   "index.html",

@@ -107,7 +107,7 @@ body::before {
 }
 .brand-name { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 .brand-sub { margin: 0; color: var(--muted); font-size: 0.82rem; }
-.theme-toggle {
+.theme-toggle, .header-action {
   display: grid;
   place-items: center;
   width: 48px;
@@ -116,7 +116,58 @@ body::before {
   padding: 0;
   border-radius: 50%;
 }
-.theme-toggle svg { width: 22px; height: 22px; }
+.header-action + .theme-toggle { margin-left: 0; }
+.theme-toggle svg, .header-action svg { width: 22px; height: 22px; }
+button[hidden], section[hidden] { display: none !important; }
+.install-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.1rem;
+  margin-top: 1.5rem;
+  padding: 1.05rem 1.15rem;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.install-banner-text { flex: 1 1 13rem; }
+.install-banner-text strong { display: block; font-size: 1.05rem; }
+.install-banner-text span { color: var(--muted); font-size: 0.94rem; }
+.install-banner-actions { display: flex; gap: 0.55rem; }
+.install-card .install-intro { margin: 0.7rem 0 0; color: var(--muted); }
+.install-steps { margin: 1.1rem 0 0; padding: 0; list-style: none; counter-reset: install-step; }
+.install-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  font-weight: 600;
+}
+.install-steps li::before {
+  counter-increment: install-step;
+  content: counter(install-step);
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+.install-steps .share-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  margin-inline: 0.1em;
+  border: 1.5px solid var(--line);
+  border-radius: 7px;
+  vertical-align: -0.42em;
+}
+.install-steps .share-glyph svg { width: 1em; height: 1em; }
 .theme-toggle .icon-sun { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
