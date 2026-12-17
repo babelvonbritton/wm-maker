@@ -205,11 +205,12 @@ async function handleFiles(fileList) {
       continue;
     }
     try {
-      const done = await processPhoto(file, effectiveText());
+      const name = outputName("jpg");
+      const done = await processPhoto(file, effectiveText(), name);
       const item = {
         id: nextId++,
         file,
-        name: outputName("jpg"),
+        name,
         blob: done.blob,
         url: URL.createObjectURL(done.blob),
         width: done.width,
@@ -247,7 +248,7 @@ async function rerenderAll() {
   setStatus("Memperbarui watermark dengan teks baru…");
   for (const item of results) {
     try {
-      const done = await processPhoto(item.file, effectiveText());
+      const done = await processPhoto(item.file, effectiveText(), item.name);
       URL.revokeObjectURL(item.url);
       item.blob = done.blob;
       item.url = URL.createObjectURL(done.blob);

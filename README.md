@@ -19,6 +19,10 @@ Live: https://wm-maker.bvbritton.bond
   Tombol pasang di header dan banner memakai prompt native di Android Chrome,
   serta panduan langkah Share lalu Tambahkan ke Layar Utama di iOS Safari.
 - Pratinjau link Open Graph dan twitter card untuk kiriman WhatsApp dan sejenisnya.
+- Metadata hasil bisa ditelusuri: EXIF (Artist, Copyright, ImageDescription,
+  Software, tanggal, XP fields, UserComment) dan XMP (creator, rights, credit,
+  CreatorTool) berisi teks watermark, nama berkas hasil dan sumber, serta waktu
+  pembuatan. Metadata lokasi foto asli tidak ikut terbawa.
 
 ## Struktur
 
@@ -35,4 +39,4 @@ Tanpa framework dan tanpa build step. Deploy ke GitHub Pages lewat
 
 ## Versi
 
-v1.1.0
+v1.2.0

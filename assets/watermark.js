@@ -1,3 +1,5 @@
+import { embedMetadata } from "./metadata.js";
+
 const MAX_EDGE = 3600;
 const MAX_PIXELS = 12000000;
 const JPEG_QUALITY = 0.92;
@@ -91,8 +93,8 @@ function canvasToBlob() {
   });
 }
 
-// Process one photo end to end and return its watermarked JPEG.
-export async function processPhoto(file, text) {
+// Process one photo end to end and return its watermarked JPEG with traceable metadata.
+export async function processPhoto(file, text, outputName) {
   const photo = await loadPhoto(file);
   const sourceWidth = photo.naturalWidth || photo.width;
   const sourceHeight = photo.naturalHeight || photo.height;
@@ -112,7 +114,12 @@ export async function processPhoto(file, text) {
   ctx.drawImage(photo, 0, 0, width, height);
   if (photo.close) photo.close();
   drawWatermark(ctx, width, height, text);
-  const blob = await canvasToBlob();
+  const rawBlob = await canvasToBlob();
+  const blob = await embedMetadata(rawBlob, {
+    text,
+    sourceName: file.name || "foto",
+    outputName: outputName || "wm-maker.jpg",
+  });
   canvas.width = 1;
   canvas.height = 1;
   return { blob, width, height };

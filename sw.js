@@ -1,10 +1,11 @@
-const CACHE = "wm-maker-v1.1.0";
+const CACHE = "wm-maker-v1.2.0";
 const SHELL = [
   "./",
   "index.html",
   "assets/style.css",
   "assets/app.js",
   "assets/watermark.js",
+  "assets/metadata.js",
   "assets/zip.js",
   "assets/icon.svg",
   "assets/icon-192.png",
